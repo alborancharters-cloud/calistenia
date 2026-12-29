@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calistenia 15 minutos</title>
+<meta name="claude:search" content="Plan de calistenia en casa de 8 semanas con sesiones de 15 minutos al día, sin material, orientado a perder peso. Muestra la tabla de cada semana por días con ejercicios, series, repeticiones, descansos y enlaces a vídeos de técnica. Incluye temporizador de intervalos, registro de sesiones hechas y de peso semanal, y una lista de apps, canales y webs. Rutina de entrenamiento con peso corporal para móvil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Idea: una columna para móvil. Cabecera con progreso, selector de semana, 7 fichas de día. Navegación fija abajo. */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --ink:#13212e; --muted:#5a6a78; --line:#d5dce3;
+  --accent:#e8431a; --accent-ink:#ffffff; --ok:#0b7f68; --ok-bg:#dff3ee; --soft:#e3e8ed;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f171e; --surface:#18232d; --ink:#e9eef2; --muted:#93a3b1; --line:#2a3946;
+    --accent:#ff6a3d; --accent-ink:#1a0c06; --ok:#4fd1b3; --ok-bg:#143a33; --soft:#22303c;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f171e; --surface:#18232d; --ink:#e9eef2; --muted:#93a3b1; --line:#2a3946;
+  --accent:#ff6a3d; --accent-ink:#1a0c06; --ok:#4fd1b3; --ok-bg:#143a33; --soft:#22303c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;padding-bottom:76px}
+main{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.05;letter-spacing:.01em}
+h1{font-size:2.5rem;text-transform:uppercase}
+h1 span{color:var(--accent)}
+h2{font-size:1.7rem;text-transform:uppercase}
+h3{font-size:1.25rem}
+p{margin:0}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+section{display:flex;flex-direction:column;gap:12px}
+
+.head{display:flex;flex-direction:column;gap:12px}
+.progress{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.progress-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-variant-numeric:tabular-nums}
+.progress-row strong{font-family:var(--display);font-size:1.5rem}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+
+.weeks{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px}
+.weeks button{flex:0 0 auto;min-width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-family:var(--display);font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+.weeks button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.weeks button.full{border-color:var(--ok);color:var(--ok)}
+.weeks button.full[aria-pressed="true"]{background:var(--ok);color:var(--surface)}
+
+.phase{border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:2px}
+.phase b{font-family:var(--display);font-size:1.3rem;text-transform:uppercase}
+
+.days{display:flex;flex-direction:column;gap:8px}
+details.day{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+details.day.today{border-color:var(--accent)}
+details.day.done{border-color:var(--ok)}
+summary{list-style:none;display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+.dow{font-family:var(--display);font-weight:700;font-size:1.15rem;text-transform:uppercase;color:var(--muted)}
+.today .dow{color:var(--accent)}
+.sum-t{display:flex;flex-direction:column;min-width:0}
+.sum-t b{font-weight:600}
+.state{font-size:.8rem;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.done .state{background:var(--ok-bg);color:var(--ok)}
+.day-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;font-weight:600;padding:6px 0;border-bottom:1px solid var(--line)}
+td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th:last-child,td:last-child{text-align:right;white-space:nowrap;padding-left:10px}
+td .tip{display:block;color:var(--muted);font-size:.85rem}
+td.dose{font-family:var(--display);font-size:1.25rem;font-weight:700}
+.vid{display:inline-flex;align-items:center;gap:7px;font-size:.9rem;font-weight:600;text-decoration:none;margin-top:8px;padding:8px 14px;border-radius:99px;background:var(--accent);color:var(--accent-ink)}
+.vid::before{content:"";border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor}
+.note{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:.9rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1 1 140px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:600;padding:0 14px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.okb{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+
+.weight{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.weight label{flex:1 1 150px;font-weight:600}
+.weight input{width:96px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;padding:0 10px;text-align:right}
+.weight output{flex:1 1 100%;font-size:.9rem;color:var(--muted)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.scroll{overflow-x:auto}
+.scroll table{min-width:420px}
+.scroll td:last-child,.scroll th:last-child{white-space:normal}
+ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.blocks{display:grid;grid-template-columns:3fr 10fr 2fr;gap:4px;font-size:.8rem;font-weight:600;text-align:center}
+.blocks div{padding:8px 2px;border-radius:6px;background:var(--soft)}
+.blocks div:nth-child(2){background:var(--accent);color:var(--accent-ink)}
+.links{list-style:none;padding:0;gap:0}
+.links li{padding:10px 0;border-bottom:1px solid var(--line)}
+.links li:last-child{border-bottom:0}
+.links a{font-weight:600;text-decoration:none}
+.links span{display:block;color:var(--muted);font-size:.9rem}
+
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav a{flex:1 1 0;max-width:213px;text-align:center;padding:14px 4px;font-family:var(--display);font-size:1.1rem;font-weight:700;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+
+.timer{position:fixed;inset:0;background:var(--bg);z-index:10;display:none;flex-direction:column;padding:16px;gap:12px}
+.timer.on{display:flex}
+.timer-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.timer-top span{font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.timer-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;min-height:0;overflow-y:auto}
+.t-phase{font-size:.85rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600;color:var(--accent)}
+.t-name{font-family:var(--display);font-size:2.3rem;font-weight:700;text-transform:uppercase;line-height:1;text-wrap:balance}
+.t-clock{font-family:var(--display);font-size:6.5rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.timer.rest .t-clock{color:var(--ok)}
+.t-detail{color:var(--muted);max-width:34ch}
+.t-next{font-size:.95rem;color:var(--muted)}
+.timer .bar{height:6px}
+.timer .bar i{background:var(--accent)}
+.timer-btns{display:flex;gap:8px}
+.timer-btns .btn{flex:1 1 0;min-height:56px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <p class="small muted">8 semanas · en casa · sin material</p>
+    <h1>Calistenia <span>15 min</span></h1>
+    <p class="muted">Objetivo: perder grasa. Seis sesiones cortas a la semana y un día de paseo.</p>
+    <div class="progress">
+      <div class="progress-row"><span>Sesiones hechas</span><strong id="pcount">0 / 56</strong></div>
+      <div class="bar"><i id="pbar"></i></div>
+    </div>
+  </header>
+
+  <section id="plan">
+    <h2>Plan semanal</h2>
+    <div class="weeks" id="weeks" role="group" aria-label="Semana"></div>
+    <div class="phase" id="phase"></div>
+    <div class="days" id="days"></div>
+    <div class="weight">
+      <label for="peso" id="pesolabel">Peso semana 1 (kg)</label>
+      <input id="peso" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="kg">
+      <output id="pesoout"></output>
+    </div>
+    <p class="small muted">Las sesiones marcadas y el peso se guardan solo en este móvil.</p>
+  </section>
+
+  <section id="metodo">
+    <h2>Método</h2>
+    <div class="card">
+      <h3>Cada sesión dura 15 minutos</h3>
+      <div class="blocks"><div>3 min calentar</div><div>10 min bloque principal</div><div>2 min estirar</div></div>
+      <p class="small muted">Calentamiento: marcha en el sitio, círculos de brazos, rotación de cadera, sentadilla suave y gusano. El temporizador lo guía.</p>
+    </div>
+    <div class="card">
+      <h3>Progresión de las 8 semanas</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Semanas</th><th>Fase</th><th>Intervalos</th><th>Qué cambia</th></tr></thead>
+          <tbody>
+            <tr><td>1–2</td><td>Adaptación</td><td>30 s / 30 s</td><td>Variantes fáciles y sin saltos. Aprender técnica.</td></tr>
+            <tr><td>3–4</td><td>Base</td><td>40 s / 20 s</td><td>Más trabajo, menos descanso. Flexión de rodillas.</td></tr>
+            <tr><td>5–6</td><td>Intensidad</td><td>40 s / 20 s</td><td>Flexión completa, zancadas, primeros saltos.</td></tr>
+            <tr><td>7–8</td><td>Pico</td><td>45 s / 15 s</td><td>Burpees, sentadilla búlgara y con salto.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">En la segunda semana de cada fase suma 1 o 2 repeticiones por ejercicio.</p>
+    </div>
+    <div class="card">
+      <h3>Reglas del entrenador</h3>
+      <ul>
+        <li>Esfuerzo 7 sobre 10. Debes poder decir una frase corta, no mantener una conversación.</li>
+        <li>Técnica antes que velocidad. Si se rompe la postura, baja a la variante de la fase anterior.</li>
+        <li>Si una semana se hace cuesta arriba, repítela antes de avanzar.</li>
+        <li>Rodillas o vecinos delicados: cambia cualquier salto por su versión sin salto.</li>
+        <li>Dolor en el pecho, mareo o dolor articular agudo: para. Con hipertensión, problemas de corazón o más de un año sin ejercicio, consulta antes a tu médico.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Lo que hace falta para perder peso</h3>
+      <ul>
+        <li>15 minutos queman unas 100–150 kcal (estimación). Por sí solos no bastan.</li>
+        <li>Perder 0,5 kg por semana exige un déficit de unas 500 kcal al día. La mayor parte sale de la comida.</li>
+        <li>Suma 8.000–10.000 pasos diarios. Pesan más en el gasto que la propia sesión.</li>
+        <li>Proteína en cada comida y menos alcohol, bollería y refrescos.</li>
+        <li>Pésate una vez por semana, mismo día, en ayunas. Anótalo en el plan.</li>
+        <li>Dormir menos de 7 horas aumenta el apetito.</li>
+      </ul>
+      <p class="small muted">La evidencia sobre sesiones muy cortas es limitada: un ensayo con el entrenamiento de 7 minutos diario redujo masa grasa en 6 semanas, otros estudios con circuitos de peso corporal no vieron cambios sin ajustar la dieta.</p>
+    </div>
+  </section>
+
+  <section id="recursos">
+    <h2>Recursos</h2>
+    <div class="card">
+      <h3>Apps</h3>
+      <ul class="links">
+        <li><a href="https://calisteniapp.com/">Calisteniapp</a><span>Española. Nivel en casa sin equipamiento y cientos de rutinas gratis. Mi recomendación para seguir después de este plan.</span></li>
+        <li><a href="https://calistree.com/">Calistree</a><span>Árboles de progresión por ejercicio. Útil cuando quieras avanzar hacia dominadas.</span></li>
+        <li><a href="https://www.nike.com/ntc-app">Nike Training Club</a><span>Gratis. Sesiones guiadas de 10–20 min con peso corporal.</span></li>
+        <li><a href="https://gofitify.com/">Fitify</a><span>Entrenamiento en casa genérico, enfocado a pérdida de peso.</span></li>
+        <li><a href="https://seven.app/">Seven</a><span>Circuitos de 7 minutos. Sirve para días sin tiempo.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Canales de YouTube</h3>
+      <ul class="links">
+        <li><a href="https://www.youtube.com/results?search_query=Sergio+Peinado+rutina+15+minutos+en+casa">Sergio Peinado</a><span>Rutinas en casa en español, muchas de 15 minutos.</span></li>
+        <li><a href="https://www.youtube.com/results?search_query=Calisteniapp+rutina+principiantes+en+casa">Calisteniapp (Yerai Alonso)</a><span>Técnica y progresiones de calistenia en español.</span></li>
+        <li><a href="https://www.youtube.com/results?search_query=Gym+Virtual+cardio+15+minutos+sin+saltos">Gym Virtual (Patry Jordan)</a><span>Cardio en casa, con versiones sin saltos.</span></li>
+        <li><a href="https://www.youtube.com/results?search_query=Hybrid+Calisthenics+beginner+routine">Hybrid Calisthenics</a><span>En inglés. Progresiones desde cero, muy claras.</span></li>
+        <li><a href="https://www.youtube.com/results?search_query=Athlean-X+15+minute+bodyweight+workout">Athlean-X (Jeff Cavaliere)</a><span>En inglés. Circuito de 15 minutos con tres niveles.</span></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Reels y webs</h3>
+      <ul class="links">
+        <li><a href="https://www.instagram.com/explore/tags/calisteniaencasa/">Instagram #calisteniaencasa</a><span>Reels cortos de ejercicios. Sirven para ver variantes, no como plan.</span></li>
+        <li><a href="https://www.instagram.com/explore/tags/calisteniaprincipiantes/">Instagram #calisteniaprincipiantes</a><span>Progresiones básicas.</span></li>
+        <li><a href="https://www.vitonica.com/entrenamiento/olvidate-gimnasio-esta-intensa-sesion-calistenia-15-minutos-para-fortalecer-todo-tu-cuerpo">Vitónica: sesión de calistenia de 15 minutos</a><span>Artículo en español con una sesión alternativa.</span></li>
+        <li><a href="https://pubmed.ncbi.nlm.nih.gov/28085122/">Estudio: 7 minutos diarios y composición corporal</a><span>Ensayo de 6 semanas, 29 personas por grupo.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav aria-label="Secciones">
+  <a href="#plan">Plan</a><a href="#metodo">Método</a><a href="#recursos">Recursos</a>
+</nav>
+
+<div class="timer" id="timer" role="dialog" aria-modal="true" aria-label="Temporizador de la sesión">
+  <div class="timer-top"><span id="tstep"></span><button class="btn" id="tclose" style="flex:0 0 auto">Cerrar</button></div>
+  <div class="bar"><i id="tbar"></i></div>
+  <div class="timer-mid">
+    <div class="t-phase" id="tphase"></div>
+    <div class="t-name" id="tname"></div>
+    <div class="t-clock" id="tclock"></div>
+    <div class="t-detail" id="tdetail"></div>
+    <a class="vid" id="tvid" href="#" target="_blank" rel="noopener">Ver vídeo en YouTube</a>
+    <div class="t-next" id="tnext"></div>
+  </div>
+  <div class="timer-btns">
+    <button class="btn" id="tpause">Pausa</button>
+    <button class="btn primary" id="tskip">Siguiente</button>
+  </div>
+</div>
+
+<script>
+// ---- Ejercicios: clave -> [nombre, clave de técnica] ----
+const E = {
+  sqsilla:["Sentadilla a silla","Toca la silla con el glúteo y sube sin sentarte."],
+  sq:["Sentadilla","Talones en el suelo, pecho alto, rodillas hacia la punta del pie."],
+  sqpausa:["Sentadilla con pausa","Aguanta 2 segundos abajo antes de subir."],
+  sqsalto:["Sentadilla con salto","Aterriza suave y enlaza con la siguiente."],
+  sumo:["Sentadilla sumo","Pies anchos, puntas hacia fuera."],
+  zatras:["Zancada atrás","Paso largo atrás, torso vertical."],
+  zalt:["Zancada alterna","Rodilla de atrás cerca del suelo, sin golpear."],
+  zlat:["Zancada lateral","Cadera atrás, la otra pierna estirada."],
+  bulg:["Sentadilla búlgara","Pie de atrás en una silla. Baja recto."],
+  step:["Subida a escalón","Empuja con la pierna de arriba, no con la de abajo."],
+  gemelo:["Elevación de talones","Sube al máximo y baja lento."],
+  puente:["Puente de glúteo","Aprieta glúteos arriba 1 segundo."],
+  puente1:["Puente de glúteo a una pierna","Cadera nivelada, sin girar."],
+  flexinc:["Flexión inclinada","Manos en mesa o sofá. Cuerpo en línea recta."],
+  flexrod:["Flexión de rodillas","Codos a 45 grados, pecho cerca del suelo."],
+  flex:["Flexión","Abdomen firme, sin hundir la cadera."],
+  pike:["Flexión en pica","Cadera alta, la cabeza baja entre las manos."],
+  fondos:["Fondos en silla","Espalda pegada a la silla, codos hacia atrás."],
+  planchar:["Plancha de rodillas","Codos bajo los hombros, glúteos apretados."],
+  plancha:["Plancha","Línea recta de talones a cabeza."],
+  planchah:["Plancha con toque de hombros","Cadera quieta al levantar la mano."],
+  planchal:["Plancha lateral","Cadera alta. Apoya la rodilla si hace falta."],
+  superman:["Superman","Eleva brazos y piernas 1 segundo, mirada al suelo."],
+  nadador:["Nadador","Tumbado boca abajo, brazo y pierna contrarios."],
+  ytw:["Y-T-W tumbado","Boca abajo, junta escápulas en cada letra."],
+  deadbug:["Dead bug","Lumbar pegada al suelo todo el tiempo."],
+  birddog:["Bird dog","Brazo y pierna contrarios, sin girar la cadera."],
+  gato:["Gato-vaca","Movimiento lento, respira en cada cambio."],
+  crunchinv:["Crunch inverso","Despega la cadera sin impulso."],
+  elevp:["Elevación de piernas tumbado","Baja lento sin arquear la lumbar."],
+  hollow:["Hollow hold","Lumbar al suelo, hombros y pies despegados."],
+  bici:["Bicicleta abdominal","Codo a rodilla contraria, sin tirar del cuello."],
+  marcha:["Marcha con rodillas altas","Rodilla a la altura de la cadera, braceo activo."],
+  stepjack:["Jumping jack sin salto","Abre un pie cada vez, brazos arriba."],
+  jack:["Jumping jacks","Ritmo constante, aterriza con la punta."],
+  rodillas:["Rodillas altas","Carrera en el sitio, rápido y ligero."],
+  boxeo:["Boxeo de sombra","Golpes rectos rápidos, gira la cadera."],
+  skater:["Patinador","Paso lateral amplio, toca el suelo con la mano."],
+  escall:["Escalador lento","En plancha alta, rodilla al pecho de una en una."],
+  escal:["Escalador","Igual, a ritmo de carrera."],
+  sprawl:["Burpee sin salto","Manos al suelo, pies atrás de un paso, vuelve y ponte de pie."],
+  burpee:["Burpee","Pecho al suelo, salto arriba. Ritmo sostenible."]
+};
+const vurl = n => "https://www.youtube.com/results?search_query=" + encodeURIComponent(n + " técnica correcta ejercicio");
+
+const WARM = [["Marcha en el sitio",40],["Círculos de brazos",30],["Rotación de cadera",30],["Sentadilla suave",40],["Gusano",40]];
+const COOL = [["Estira cuádriceps",30],["Estira isquios",30],["Estira pecho en la pared",30],["Postura del niño",30]];
+const DOW = ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"];
+
+// ---- Fases. kind: reps | time | amrap ----
+const R = (t,f,rest,ex,rounds=3) => ({t,f,kind:"reps",rounds,rest,ex});
+const T = (t,f,work,rest,ex) => ({t,f,kind:"time",rounds:2,work,rest,ex:ex.map(k=>[k])});
+const A = (ex) => ({t:"Máximas rondas",f:"Metabólico",kind:"amrap",ex});
+const PH = [
+ {name:"Adaptación", desc:"Variantes fáciles y sin saltos. Intervalos de 30 s con 30 s de descanso.", days:[
+  R("Fuerza A","Cuerpo completo",45,[["sqsilla","10"],["flexinc","8"],["puente","12"],["planchar","20 s"],["superman","10"]]),
+  T("Cardio suave","Sin impacto",30,30,["marcha","stepjack","boxeo","skater","escall"]),
+  R("Core","Abdomen y espalda",30,[["deadbug","6 por lado"],["birddog","6 por lado"],["planchal","15 s por lado"],["puente","12"],["gato","8"]]),
+  R("Fuerza B","Pierna y empuje",45,[["sq","10"],["fondos","6"],["step","8 por pierna"],["ytw","8"],["gemelo","15"]]),
+  A([["flexinc","5"],["sq","8"],["stepjack","10"]]),
+  T("Circuito total","Fuerza y cardio",30,30,["sq","flexinc","marcha","zatras","planchar"])]},
+ {name:"Base", desc:"Más trabajo y menos descanso. Intervalos de 40 s con 20 s de descanso.", days:[
+  R("Fuerza A","Cuerpo completo",40,[["sq","15"],["flexrod","8"],["zatras","8 por pierna"],["plancha","30 s"],["superman","12"]]),
+  T("Cardio","Intervalos",40,20,["jack","marcha","boxeo","skater","escall"]),
+  R("Core","Abdomen y espalda",30,[["deadbug","10 por lado"],["birddog","10 por lado"],["planchal","20 s por lado"],["crunchinv","10"],["gato","10"]]),
+  R("Fuerza B","Pierna y empuje",40,[["sumo","15"],["fondos","10"],["zlat","8 por pierna"],["pike","6"],["nadador","20"]]),
+  A([["flexrod","6"],["sq","10"],["escal","12"]]),
+  T("Circuito total","Fuerza y cardio",40,20,["sq","flexrod","jack","zalt","plancha"])]},
+ {name:"Intensidad", desc:"Flexión completa y primeros saltos. Intervalos de 40 s con 20 s de descanso.", days:[
+  R("Fuerza A","Cuerpo completo",30,[["sqpausa","15"],["flex","6–10"],["zalt","10 por pierna"],["planchah","16"],["puente1","8 por pierna"]]),
+  T("Cardio","Intervalos",40,20,["jack","rodillas","sprawl","skater","escal"]),
+  R("Core","Abdomen y espalda",30,[["hollow","20 s"],["birddog","12 por lado"],["planchal","30 s por lado"],["elevp","10"],["bici","20"]]),
+  R("Fuerza B","Pierna y empuje",30,[["bulg","8 por pierna"],["fondos","12"],["zlat","10 por pierna"],["pike","8"],["nadador","30"]]),
+  A([["flex","6"],["sq","12"],["escal","16"]]),
+  T("Circuito total","Fuerza y cardio",40,20,["sqsalto","flex","rodillas","zalt","planchah"])]},
+ {name:"Pico", desc:"Máxima densidad. Intervalos de 45 s con 15 s de descanso.", days:[
+  R("Fuerza A","Cuerpo completo",30,[["sqsalto","12"],["flex","10–12"],["bulg","8 por pierna"],["planchah","20"],["fondos","12"]]),
+  T("Cardio","Intervalos",45,15,["burpee","rodillas","sqsalto","skater","escal"]),
+  R("Core","Abdomen y espalda",30,[["hollow","30 s"],["planchal","40 s por lado"],["elevp","12"],["bici","30"],["plancha","45 s"]]),
+  R("Fuerza B","Pierna y empuje",30,[["bulg","10 por pierna"],["pike","10"],["zlat","12 por pierna"],["fondos","15"],["nadador","30"]]),
+  A([["burpee","4"],["flex","8"],["sq","12"]]),
+  T("Circuito total","Fuerza y cardio",45,15,["burpee","flex","sqsalto","escal","plancha"])]}
+];
+
+// ---- Estado en este navegador ----
+const KEY = "calistenia15";
+let S = {done:{}, peso:{}, rondas:{}};
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const $ = id => document.getElementById(id);
+const today = (new Date().getDay() + 6) % 7;
+const weekDone = w => DOW.filter((_,d) => S.done[w+"-"+d]).length;
+let week = 1;
+for (let w = 1; w <= 8; w++) { if (weekDone(w) < 7) { week = w; break; } }
+let openDay = today;
+
+function chip(day){
+  if (day.kind === "time") return `2 rondas · ${day.work} s trabajo / ${day.rest} s descanso`;
+  if (day.kind === "amrap") return "Máximas rondas en 10 min";
+  return `${day.rounds} rondas · ${day.rest} s entre rondas`;
+}
+function dose(day, r){
+  if (day.kind === "time") return `2 × ${day.work} s`;
+  if (day.kind === "amrap") return r;
+  return `${day.rounds} × ${r}`;
+}
+function render(){
+  const total = Object.keys(S.done).filter(k => S.done[k]).length;
+  $("pcount").textContent = total + " / 56";
+  $("pbar").style.width = (total / 56 * 100) + "%";
+  $("weeks").innerHTML = [1,2,3,4,5,6,7,8].map(w =>
+    `<button data-w="${w}" aria-pressed="${w===week}" class="${weekDone(w)===7?"full":""}" aria-label="Semana ${w}">${w}</button>`).join("");
+  const ph = PH[Math.floor((week-1)/2)];
+  $("phase").innerHTML = `<b>Semana ${week} · ${ph.name}</b><span class="muted">${ph.desc}</span>` +
+    (week % 2 === 0 ? `<span class="small">Semana de progresión: suma 1 o 2 repeticiones a lo que hiciste la anterior.</span>` : "");
+  $("days").innerHTML = DOW.map((dn, d) => {
+    const id = week + "-" + d, done = !!S.done[id], day = ph.days[d];
+    const cls = "day" + (d===today?" today":"") + (done?" done":"");
+    const st = `<span class="state">${done?"Hecha":(d===today?"Hoy":"15 min")}</span>`;
+    const doneBtn = `<button class="btn ${done?"okb":""}" data-done="${id}">${done?"Hecha. Desmarcar":"Marcar hecha"}</button>`;
+    if (!day) return `<details class="${cls}" data-d="${d}" ${d===openDay?"open":""}>
+      <summary><span class="dow">${dn}</span><span class="sum-t"><b>Descanso activo</b><span class="small muted">Paseo y estiramientos</span></span>${st}</summary>
+      <div class="day-body"><p>Camina 30–45 minutos a paso ligero. Termina con 5 minutos de estiramientos suaves. Sin circuito hoy: el cuerpo asimila el trabajo de la semana.</p>
+      <div class="actions">${doneBtn}</div></div></details>`;
+    const head = day.kind === "amrap" ? "Reps por ronda" : "Series × reps";
+    const rows = day.ex.map(([k, r]) => `<tr><td><b>${E[k][0]}</b><span class="tip">${E[k][1]}</span>
+      <a class="vid" href="${vurl(E[k][0])}" target="_blank" rel="noopener">Ver vídeo en YouTube</a></td><td class="dose">${dose(day, r)}</td></tr>`).join("");
+    const extra = day.kind === "amrap"
+      ? `<p class="note">Repite los tres ejercicios en orden durante 10 minutos, sin prisa pero sin parar. Anota las rondas y supéralas la próxima vez.${S.rondas[week]?` Tu marca esta semana: <b>${S.rondas[week]} rondas</b>.`:""}</p>`
+      : day.kind === "time" ? `<p class="note">Cuenta las repeticiones de cada intervalo. El objetivo es igualarlas en la segunda ronda.</p>` : "";
+    return `<details class="${cls}" data-d="${d}" ${d===openDay?"open":""}>
+      <summary><span class="dow">${dn}</span><span class="sum-t"><b>${day.t}</b><span class="small muted">${day.f}</span></span>${st}</summary>
+      <div class="day-body"><p class="small muted">${chip(day)}</p>
+      <table><thead><tr><th>Ejercicio</th><th>${head}</th></tr></thead><tbody>${rows}</tbody></table>${extra}
+      <div class="actions"><button class="btn primary" data-start="${d}">Empezar con temporizador</button>${doneBtn}</div></div></details>`;
+  }).join("");
+  $("pesolabel").textContent = `Peso semana ${week} (kg)`;
+  $("peso").value = S.peso[week] ?? "";
+  pesoOut();
+}
+function pesoOut(){
+  const ws = Object.keys(S.peso).map(Number).filter(w => S.peso[w]).sort((a,b)=>a-b);
+  if (ws.length < 2) { $("pesoout").textContent = ws.length ? "Anota el peso cada semana para ver la evolución." : ""; return; }
+  const a = S.peso[ws[0]], b = S.peso[ws[ws.length-1]], diff = Math.round((b - a) * 10) / 10;
+  $("pesoout").textContent = `Semana ${ws[0]}: ${a} kg. Semana ${ws[ws.length-1]}: ${b} kg. Cambio: ${diff>0?"+":""}${String(diff).replace(".",",")} kg.`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.w) { week = +b.dataset.w; openDay = today; render(); }
+  else if (b.dataset.done) { const k = b.dataset.done; S.done[k] = !S.done[k]; openDay = +k.split("-")[1]; save(); render(); }
+  else if (b.dataset.start) { openDay = +b.dataset.start; startTimer(openDay); }
+});
+$("days").addEventListener("toggle", e => { if (e.target.open) openDay = +e.target.dataset.d; }, true);
+$("peso").addEventListener("input", e => {
+  const v = parseFloat(e.target.value);
+  if (v > 0) S.peso[week] = v; else delete S.peso[week];
+  save(); pesoOut();
+});
+
+// ---- Temporizador ----
+let steps = [], si = 0, left = 0, endAt = 0, tick = null, paused = false, tday = 0, rounds = 0, actx = null, lock = null;
+function beep(freq, ms){
+  try {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq; g.gain.value = .18; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + ms/1000);
+  } catch(e){}
+}
+function buildSteps(day){
+  const s = [];
+  WARM.forEach(([n,t]) => s.push({ph:"Calentamiento", n, secs:t}));
+  if (day.kind === "time") {
+    for (let r = 1; r <= day.rounds; r++) day.ex.forEach(([k]) => {
+      s.push({ph:`Ronda ${r} de ${day.rounds}`, n:E[k][0], d:E[k][1], secs:day.work, v:1});
+      s.push({ph:"Descanso", n:"Respira", secs:day.rest, rest:1});
+    });
+  } else if (day.kind === "reps") {
+    for (let r = 1; r <= day.rounds; r++) {
+      day.ex.forEach(([k, reps]) => s.push({ph:`Ronda ${r} de ${day.rounds}`, n:E[k][0], d:E[k][1], reps, v:1}));
+      if (r < day.rounds) s.push({ph:"Descanso", n:"Respira", secs:day.rest, rest:1});
+    }
+  } else {
+    s.push({ph:"Máximas rondas", n:"10 minutos", d:day.ex.map(([k,r]) => `${r} ${E[k][0].toLowerCase()}`).join(" · "), secs:600, amrap:1});
+  }
+  COOL.forEach(([n,t]) => s.push({ph:"Vuelta a la calma", n, secs:t}));
+  return s;
+}
+async function startTimer(d){
+  const day = PH[Math.floor((week-1)/2)].days[d]; if (!day) return;
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch(e){}
+  try { lock = await navigator.wakeLock.request("screen"); } catch(e){}
+  tday = d; steps = buildSteps(day); si = 0; rounds = 0; paused = false;
+  $("timer").classList.add("on"); $("tpause").textContent = "Pausa";
+  showStep(); clearInterval(tick); tick = setInterval(loop, 250);
+}
+function showStep(){
+  const s = steps[si];
+  $("timer").classList.toggle("rest", !!s.rest);
+  $("tstep").textContent = `Paso ${si+1} de ${steps.length}`;
+  $("tbar").style.width = (si / steps.length * 100) + "%";
+  $("tphase").textContent = s.ph;
+  $("tname").textContent = s.n;
+  $("tdetail").textContent = s.d || "";
+  $("tvid").style.display = s.v ? "" : "none";
+  if (s.v) $("tvid").href = vurl(s.n);
+  const nx = steps.slice(si+1).find(x => !x.rest);
+  $("tnext").textContent = nx ? "Después: " + nx.n + (nx.reps ? " · " + nx.reps : "") : "Último paso";
+  if (s.secs) { left = s.secs; endAt = Date.now() + s.secs*1000; $("tclock").textContent = fmt(left); }
+  else { $("tclock").textContent = s.reps; }
+  $("tskip").textContent = s.amrap ? "Ronda hecha (" + rounds + ")" : (s.secs ? "Saltar" : "Hecho, siguiente");
+}
+const fmt = t => t >= 60 ? Math.floor(t/60) + ":" + String(t%60).padStart(2,"0") : String(t);
+function loop(){
+  const s = steps[si]; if (paused || !s || !s.secs) return;
+  const n = Math.max(0, Math.ceil((endAt - Date.now())/1000));
+  if (n !== left) { left = n; $("tclock").textContent = fmt(n); if (n > 0 && n <= 3) beep(660, 120); }
+  if (n === 0) next();
+}
+function next(){
+  beep(990, 300); si++;
+  if (si >= steps.length) return finish();
+  showStep();
+}
+function finish(){
+  clearInterval(tick);
+  S.done[week + "-" + tday] = true;
+  if (rounds) S.rondas[week] = Math.max(rounds, S.rondas[week] || 0);
+  save(); closeTimer(); render();
+}
+function closeTimer(){
+  clearInterval(tick); $("timer").classList.remove("on");
+  try { lock && lock.release(); } catch(e){} lock = null;
+}
+$("tskip").addEventListener("click", () => {
+  const s = steps[si];
+  if (s.amrap) { rounds++; $("tskip").textContent = "Ronda hecha (" + rounds + ")"; beep(880, 100); }
+  else next();
+});
+$("tpause").addEventListener("click", () => {
+  paused = !paused;
+  if (!paused) endAt = Date.now() + left*1000;
+  $("tpause").textContent = paused ? "Seguir" : "Pausa";
+});
+$("tclose").addEventListener("click", closeTimer);
+render();
+</script>
+</body>
+</html>
